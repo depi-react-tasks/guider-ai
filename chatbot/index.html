@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guider Chatbot</title>
+  <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="gd-body gd-page">
+
+  <!-- simple top bar -->
+  <nav class="gd-navbar">
+    <div class="gd-container gd-navbar-inner">
+      <a class="gd-logo" href="#">Guider</a>
+      <!-- language of the chat (separate from the site language) -->
+      <div class="gd-row" id="langBox">
+        <span class="gd-text-muted" id="langLabel">Chat language</span>
+        <button class="gd-toggle gd-active" id="btnEn">English</button>
+        <button class="gd-toggle" id="btnAr">العربية</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="gd-container chat-wrap">
+    <div class="gd-card gd-chat" id="chatBox">
+      <div class="gd-chat-header">
+        <span class="gd-chat-avatar"><span class="gd-icon">support_agent</span></span>
+        <div>
+          <p class="gd-h3" id="botTitle">Guider Assistant</p>
+          <p class="gd-text-muted" id="botSub">Tourism and platform support</p>
+        </div>
+      </div>
+
+      <div class="gd-chat-messages" id="messages"></div>
+
+      <div class="gd-chat-suggestions" id="chips"></div>
+
+      <form class="gd-chat-input" id="form">
+        <input class="gd-input" id="input" autocomplete="off" placeholder="Type your question...">
+        <button class="gd-btn gd-btn-primary" type="submit" aria-label="Send"><span class="gd-icon">send</span></button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/bot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

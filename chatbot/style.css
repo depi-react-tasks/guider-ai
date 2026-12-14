@@ -1,0 +1,23 @@
+/* only small things that are not in the design system */
+.chat-wrap { max-width: 760px; padding-top: 24px; padding-bottom: 24px; }
+.gd-chat-messages { white-space: pre-line; }
+.gd-chat-input .gd-input { flex: 1; }
+.gd-bubble { word-break: break-word; }
+
+/* "typing..." bubble while the answer is loading */
+.gd-typing {
+  opacity: 0.6;
+  font-style: italic;
+  animation: gd-blink 1.1s ease-in-out infinite;
+}
+@keyframes gd-blink {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.75; }
+}
+
+/* the small line that says an answer came from the offline bot */
+.gd-note {
+  font-size: 11px;
+  color: #8a8a8a;
+  margin: -4px 0 6px 4px;
+}

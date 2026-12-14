@@ -1,0 +1,306 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   Guider design tokens — taken from the new Stitch project
+   (project 15015084219580737454) tailwind.config: navy primary,
+   teal secondary, sand accent, warm off-white surface, Plus Jakarta
+   Sans for display/headline, Inter for body and labels.
+   ------------------------------------------------------------------ */
+:root {
+  --background: #FAF8F5;
+  --foreground: #1B1C1A;
+  color-scheme: light;
+
+  --brand-primary: #13293D;
+  --brand-primary-ink: #101E2E;
+  --brand-primary-container: #E8F1FF;
+  --brand-on-primary-container: #051D30;
+  --brand-secondary: #1F6777;
+  --brand-secondary-container: #D8F6FF;
+  --brand-on-secondary-container: #003640;
+  --brand-deep: #13293D;
+  --brand-footer: #13293D;
+  --brand-gold: #C89B54;
+  --brand-on-gold: #1D1000;
+  --brand-gold-container: #FFEEDB;
+  --brand-on-gold-container: #432C00;
+  --brand-success: #1E7E4E;
+  --brand-success-container: #D9F5E6;
+  --brand-on-success-container: #0B4628;
+  --brand-pending: #B45309;
+  --brand-pending-container: #FEF3C7;
+  --brand-on-pending-container: #78350F;
+  --brand-surface: #FAF8F5;
+  --brand-card: #FFFFFF;
+  --brand-muted: #F2F0ED;
+  --brand-muted2: #EAE8E5;
+  --brand-ink: #1B1C1A;
+  --brand-ink-soft: #5B5F64;
+  --brand-ink-muted: #74777D;
+  --brand-outline: #D8D6D2;
+  --brand-danger: #BA1A1A;
+  --brand-error-container: #FFDAD6;
+  --brand-on-error-container: #93000A;
+
+  --icon-stroke: 2;
+  --icon-stroke-strong: 2.25;
+
+  --shadow-brand: 0 1px 2px rgba(19, 41, 61, 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 4px 10px -2px rgba(19, 41, 61, 0.12);
+
+  --radius: 0.75rem;
+  --card: #FFFFFF;
+  --card-foreground: #1B1C1A;
+  --popover: #FFFFFF;
+  --popover-foreground: #1B1C1A;
+  --primary: #13293D;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F2F0ED;
+  --secondary-foreground: #1B1C1A;
+  --muted: #F2F0ED;
+  --muted-foreground: #74777D;
+  --accent: #C89B54;
+  --accent-foreground: #1D1000;
+  --destructive: #BA1A1A;
+  --border: #EAE8E5;
+  --input: #D8D6D2;
+  --ring: #13293D;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-headline: var(--font-jakarta), system-ui, sans-serif;
+  --font-script: var(--font-caveat), cursive;
+
+  --color-primary-ink: var(--brand-primary-ink);
+  --color-primary-container: var(--brand-primary-container);
+  --color-on-primary-container: var(--brand-on-primary-container);
+  --color-teal: var(--brand-secondary);
+  --color-secondary-container: var(--brand-secondary-container);
+  --color-on-secondary-container: var(--brand-on-secondary-container);
+  --color-deep: var(--brand-deep);
+  --color-footer: var(--brand-footer);
+  --color-gold: var(--brand-gold);
+  --color-on-gold: var(--brand-on-gold);
+  --color-gold-container: var(--brand-gold-container);
+  --color-on-gold-container: var(--brand-on-gold-container);
+  --color-success: var(--brand-success);
+  --color-success-container: var(--brand-success-container);
+  --color-on-success-container: var(--brand-on-success-container);
+  --color-pending: var(--brand-pending);
+  --color-pending-container: var(--brand-pending-container);
+  --color-on-pending-container: var(--brand-on-pending-container);
+  --color-error-container: var(--brand-error-container);
+  --color-on-error-container: var(--brand-on-error-container);
+  --color-surface: var(--brand-surface);
+  --color-surface-low: var(--brand-muted);
+  --color-muted2: var(--brand-muted2);
+  --color-ink: var(--brand-ink);
+  --color-ink-soft: var(--brand-ink-soft);
+  --color-ink-muted: var(--brand-ink-muted);
+  --color-outline: var(--brand-outline);
+  --color-danger: var(--brand-danger);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 30px;
+}
+
+
+/* Dark theme tokens from the same Stitch design system (dark-* set). */
+.dark {
+  color-scheme: dark;
+  --background: #0B131E;
+  --foreground: #F1F4F8;
+
+  --brand-primary: #5B9BD5;
+  --brand-primary-ink: #D6E8FF;
+  --brand-primary-container: #18334E;
+  --brand-on-primary-container: #D6E8FF;
+  --brand-secondary: #4CC3D9;
+  --brand-secondary-container: #113B45;
+  --brand-on-secondary-container: #C8F3FB;
+  --brand-gold: #E2B76E;
+  --brand-on-gold: #241600;
+  --brand-gold-container: #3D2B10;
+  --brand-on-gold-container: #FFE8C2;
+  --brand-success: #4ADE80;
+  --brand-success-container: #123D26;
+  --brand-on-success-container: #BBF7D0;
+  --brand-pending: #FBBF24;
+  --brand-pending-container: #3E2908;
+  --brand-on-pending-container: #FDE68A;
+  --brand-danger: #F87171;
+  --brand-error-container: #4C1111;
+  --brand-on-error-container: #FECACA;
+  --brand-surface: #0B131E;
+  --brand-card: #111B29;
+  --brand-muted: #182435;
+  --brand-muted2: #202E42;
+  --brand-ink: #F1F4F8;
+  --brand-ink-soft: #A8B3C2;
+  --brand-ink-muted: #8A97A8;
+  --brand-outline: #2B3A4E;
+  --brand-deep: #0B131E;
+  --brand-footer: #0B131E;
+
+  --card: #111B29;
+  --card-foreground: #F1F4F8;
+  --popover: #111B29;
+  --popover-foreground: #F1F4F8;
+  --primary: #5B9BD5;
+  --primary-foreground: #061626;
+  --secondary: #182435;
+  --secondary-foreground: #F1F4F8;
+  --muted: #182435;
+  --muted-foreground: #A8B3C2;
+  --accent: #E2B76E;
+  --accent-foreground: #241600;
+  --border: #202E42;
+  --input: #2B3A4E;
+  --ring: #5B9BD5;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings and anything marked as headline use Plus Jakarta Sans, as the
+   Stitch design does (display / headline / title tokens). */
+h1, h2, h3, h4, h5, h6,
+.font-headline {
+  font-family: var(--font-headline);
+  letter-spacing: -0.01em;
+}
+
+@layer utilities {
+  .icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; stroke-width: var(--icon-stroke); }
+  .icon-sm { width: 1rem; height: 1rem; }
+  .icon-lg { width: 1.5rem; height: 1.5rem; }
+  .icon-xl { width: 2rem; height: 2rem; }
+  .icon-strong { stroke-width: var(--icon-stroke-strong); }
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--background) inset !important;
+    -webkit-text-fill-color: var(--foreground) !important;
+    transition: background-color 99999s ease-in-out 0s, color 99999s ease-in-out 0s;
+  }
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear { display: none; }
+}
+
+/* ------------------------------------------------------------------
+   Fonts behind the --font-sans / --font-headline tokens above.
+   Loaded from Google Fonts in index.html: Plus Jakarta Sans (headlines),
+   Inter (body and labels) and Material Symbols (icons).
+   ------------------------------------------------------------------ */
+:root {
+  --font-jakarta: 'Plus Jakarta Sans';
+  --font-inter: 'Inter';
+  --font-caveat: 'Caveat';
+}
+
+/* Shadows from the design system, so the pages can use shadow-card,
+   shadow-hover and shadow-brand like any other Tailwind class. */
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility shadow-hover {
+  box-shadow: var(--shadow-hover);
+}
+@utility shadow-brand {
+  box-shadow: var(--shadow-brand);
+}
+
+/* Shared pieces reused across the pages */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 md:px-10 lg:px-16;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-ink;
+    border-radius: 8px;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 bg-teal px-5 py-3 text-sm font-semibold text-white transition hover:bg-deep;
+    border-radius: 8px;
+  }
+  .btn-outline {
+    @apply inline-flex items-center gap-2 border border-outline bg-card px-4 py-2 text-sm font-semibold text-primary transition hover:bg-surface-low;
+    border-radius: 8px;
+  }
+  .btn-soft {
+    @apply inline-flex items-center gap-2 bg-muted px-4 py-2 text-sm font-semibold text-ink transition hover:bg-muted2;
+    border-radius: 8px;
+  }
+  .card {
+    @apply border border-outline bg-card;
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .input {
+    @apply w-full border border-outline bg-card px-4 py-3 text-base text-ink outline-none transition placeholder:text-ink-muted focus:border-primary;
+    border-radius: 8px;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.02em];
+  }
+
+  /* Material Symbols icon helper */
+  .msym {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+  }
+  .msym-fill {
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}

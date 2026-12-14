@@ -1,0 +1,106 @@
+// Requests the demo account already sent, so the booking screens have content.
+export const bookingRequests = [
+  {
+    ref: 'GDR-G-2026-3912',
+    type: 'guide',
+    slug: 'karim-mansour',
+    date: '2026-12-26',
+    travellers: '2',
+    duration: 'Full Day (8 Hours)',
+    status: 'pending',
+    title: 'Karim Mansour — Luxor Historical Tour',
+    meta: 'Preferred Date: Dec 26, 2026 - Full Day (8 Hours) - 2 Travelers',
+    note: 'Your guide booking request is waiting for review.',
+  },
+  {
+    ref: 'GDR-2026-8419',
+    type: 'trip',
+    slug: 'nile-dahabiya-odyssey',
+    date: '2026-12-22',
+    travellers: '2',
+    duration: '4 Days / 3 Nights',
+    destination: 'Luxor to Aswan',
+    status: 'pending',
+    title: '4-Day Nile Dahabiya & Temple Odyssey',
+    meta: 'Luxor to Aswan - Preferred Date: Dec 22, 2026 - 2 Travelers',
+    note: 'Your request is being reviewed.',
+  },
+  {
+    ref: 'GDR-G-2026-3401',
+    type: 'guide',
+    slug: 'salma-hassan',
+    date: '2027-01-10',
+    travellers: '2',
+    duration: 'Half Day (4 Hours)',
+    status: 'accepted',
+    title: 'Salma Hassan — Grand Egyptian Museum Tour',
+    meta: 'Preferred Date: Jan 10, 2027 - Half Day (4 Hours) - 2 Travelers',
+    note: 'Your guide booking request has been accepted.',
+  },
+  {
+    ref: 'GDR-2026-7902',
+    type: 'trip',
+    slug: 'giza-plateau-heritage',
+    date: '2027-01-14',
+    travellers: '2',
+    destination: 'Cairo & Giza',
+    status: 'accepted',
+    title: 'Giza Plateau & Grand Museum Heritage',
+    meta: 'Cairo & Giza - Preferred Date: Jan 14, 2027 - 2 Travelers',
+    note: 'Your booking request has been accepted.',
+  },
+  {
+    ref: 'GDR-G-2026-2880',
+    type: 'guide',
+    slug: 'tariq-al-jebali',
+    date: '2026-11-22',
+    travellers: '3',
+    duration: 'Full Day (8 Hours)',
+    status: 'rejected',
+    title: 'Tariq Al-Jebali — Sinai Mountain Trail',
+    meta: 'Preferred Date: Nov 22, 2026 - Full Day (8 Hours) - 3 Travelers',
+    note: 'Unfortunately, your guide booking request was not accepted.',
+  },
+  {
+    ref: 'GDR-2026-7114',
+    type: 'trip',
+    slug: 'white-desert-stargazing',
+    date: '2026-11-18',
+    travellers: '4',
+    destination: 'Farafra Oasis',
+    status: 'rejected',
+    title: 'White Desert & Bahariya Stargazing',
+    meta: 'Farafra Oasis - Preferred Date: Nov 18, 2026 - 4 Travelers',
+    note: 'Unfortunately, your booking request was not accepted.',
+  },
+]
+
+export const savedAiTrips = [
+  {
+    slug: 'cairo-luxor-5-days',
+    title: '5 Days Exploring Cairo & Luxor',
+    area: 'Cairo & Luxor',
+    days: '5 Days',
+    dates: 'Dec 20 - 24, 2026',
+    budget: '$1,420',
+  },
+  {
+    slug: 'siwa-desert-4-days',
+    title: 'Siwa Desert & Oasis Escape',
+    area: 'Siwa Oasis',
+    days: '4 Days',
+    dates: 'Jan 15 - 18, 2027',
+    budget: '$890',
+  },
+]
+
+export const wishlist = [
+  { type: 'destination', slug: 'karnak-temple', title: 'Karnak Temple Complex', meta: 'Luxor - Historical Sites', image: 'img/place-karnak-v2.jpg' },
+  { type: 'destination', slug: 'siwa-salt-lakes', title: 'Siwa Salt Lakes', meta: 'Siwa Oasis - Hidden Gems', image: 'img/gem-siwa-v2.jpg' },
+  { type: 'guide', slug: 'karim-mansour', title: 'Karim Mansour', meta: 'Luxor - 12 Years Exp.', image: 'img/guide-karim-mansour.jpg' },
+]
+
+export const contributions = [
+  { city: 'Fayoum', status: 'published', title: 'Tunis Village Pottery Alley', note: 'Live on Guider as a Hidden Gem.' },
+  { city: 'Aswan', status: 'pending', title: 'Heissa Island Sunset Point', note: 'Your recommendation has been submitted and is currently under review.' },
+]
