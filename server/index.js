@@ -30,9 +30,9 @@ try {
 } catch (e) { /* no .env file, that is fine, the page then uses the offline bot */ }
 
 const PORT = process.env.PORT || 4000;
-// a hosted instance has to listen on every interface; on a laptop we keep it
-// on 127.0.0.1 so nothing else on the wifi can reach it
-const HOST = process.env.RENDER || process.env.HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1';
+// a hosted instance has to listen on every interface (HOST=0.0.0.0); on a
+// laptop the default keeps it on 127.0.0.1 so nothing else on the wifi reaches it
+const HOST = process.env.HOST || '127.0.0.1';
 const KEY = process.env.GEMINI_API_KEY || '';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';

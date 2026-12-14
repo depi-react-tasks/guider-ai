@@ -79,4 +79,4 @@ When the model reports that its quota is used up, the request is not retried: th
 npm run build      # writes the app to docs/
 ```
 
-GitHub Pages serves the `docs/` folder of this repository on `main`. The server is a single Node file with no dependencies, started with `node server/index.js`, and reads `GEMINI_API_KEY` from the environment.
+GitHub Pages serves the `docs/` folder of this repository on `main`. The server is a single Node file with no dependencies. It reads `GEMINI_API_KEY` from the environment and starts with `node server/index.js`; on a host it is started as `HOST=0.0.0.0 node server/index.js` so it accepts connections from outside, and on a laptop the default keeps it on localhost.
