@@ -2,11 +2,17 @@
 // The server uses this when there is no API key or the model fails, and the
 // page uses it when the server is not reachable, so the demo always finishes.
 import { GOVERNORATES, PLACES, CITY_TO_GOV, govName } from './places.js'
+import { parseRequest, excluded } from './exclusions.js'
+import { money } from './visitor.js'
 
 const TIER_COST = { 1: 9, 2: 20, 3: 38 }
 const STAY = { budget: 22, mid: 52, premium: 120 }
 const FOOD = { budget: 12, mid: 26, premium: 55 }
-const EGP = 48.5
+
+// What one US dollar is worth, roughly, in the currencies a visitor may price
+// in. These are planning rates, not bank rates, and the budget note says so.
+const RATE = { USD: 1, EGP: 48.5, EUR: 0.92, GBP: 0.79, SAR: 3.75, AED: 3.67, KWD: 0.31, QAR: 3.64, JOD: 0.71, MAD: 9.9, DZD: 134, TND: 3.1, TRY: 34, RUB: 92, CNY: 7.2, JPY: 150, INR: 84, BRL: 5.6, CAD: 1.37, AUD: 1.5 }
+const SIGN = { USD: '$', EUR: '\u20ac', GBP: '\u00a3', JPY: '\u00a5', INR: '\u20b9', BRL: 'R$', CAD: 'C$', AUD: 'A$' }
 
 const hash = (text) => {
   let h = 2166136261
@@ -95,9 +101,9 @@ export function scorePlace(place, answers) {
 
 const key = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim()
 
-function pick(answers, govs, wanted, variation = 0, avoid = []) {
+function pick(answers, govs, wanted, variation = 0, avoid = [], exclude = []) {
   const seen = new Set(avoid.map(key))
-  const pool = PLACES.filter((p) => govs.includes(p.gov))
+  const pool = PLACES.filter((p) => govs.includes(p.gov) && !excluded(p, p.name, exclude, []))
     .map((p) => ({
       place: p,
       // a first plan keeps the scoring tight; asking again widens the jitter so
@@ -245,33 +251,43 @@ function buildDays(chosen, govs, answers, days) {
   return out
 }
 
-function budget(answers, chosen, days) {
+export function budgetBlock(answers, chosen, days) {
   const travellers = Math.max(1, Number(answers.travellers) || 1)
   const level = answers.budgetLevel || 'mid'
+  const { local, currency } = money(answers)
+  // the same trip costs more for a visitor from abroad: tickets are sold at the
+  // tourist price and the beds are the ones hotels quote to foreign guests
+  const ticketRate = local ? 1 : 1.75
+  const stayRate = local ? 1 : 1.1
   const nights = Math.max(1, days - 1)
-  const stay = STAY[level] * nights * Math.ceil(travellers / 2)
+  const stay = STAY[level] * nights * Math.ceil(travellers / 2) * stayRate
   const food = FOOD[level] * days * travellers
-  const activities = chosen.reduce((sum, p) => sum + (TIER_COST[p.tier] || 10), 0) * travellers
+  const activities = chosen.reduce((sum, p) => sum + (TIER_COST[p.tier] || 10), 0) * travellers * ticketRate
   const perPersonTransport = { car: 30, flight: 140, public: 16 }[answers.transport] || 30
   const transport = perPersonTransport * travellers + (days > 5 ? 40 * travellers : 0)
   const subtotal = stay + food + activities + transport
   const buffer = Math.round(subtotal * 0.08)
   const total = Math.round((subtotal + buffer) / 10) * 10
-  const cur = answers.currency === 'EGP' ? 'EGP' : 'USD'
-  const rate = cur === 'EGP' ? EGP : 1
-  const show = (usd) => `${cur === 'EGP' ? 'EGP ' : '$'}${Math.round((usd * rate) / 5) * 5}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const rate = RATE[currency] || 1
+  const show = (usd) => {
+    const value = Math.round((usd * rate) / 5) * 5
+    const sign = SIGN[currency] || `${currency} `
+    return `${sign}${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  }
   return {
-    currency: cur,
+    currency,
     total: show(total),
     perPerson: show(Math.round(total / travellers)),
     lines: [
       { label: `Stay, ${nights} night${nights > 1 ? 's' : ''}`, amount: show(stay) },
       { label: 'Food and drink', amount: show(food) },
-      { label: 'Tickets and activities', amount: show(activities) },
+      { label: local ? 'Tickets and activities, Egyptian rate' : 'Tickets and activities, tourist rate', amount: show(activities) },
       { label: 'Moving between cities', amount: show(transport) },
       { label: 'Buffer for the unexpected', amount: show(buffer) },
     ],
-    note: 'Estimates for planning only, not quotes. Check ticket prices on the day.',
+    note: local
+      ? 'Egyptian rates: tickets and stays at the local price. Planning estimates, not quotes.'
+      : `Tourist rates: tickets and stays at the foreign-visitor price, converted to ${currency}. Planning estimates, not quotes.`,
   }
 }
 
@@ -307,11 +323,11 @@ const TITLES = {
 }
 const WHO = { alone: 'on your own', couple: 'for two', family: 'with the children', friends: 'with friends' }
 
-export function buildPlan(answers = {}, variation = 0, avoid = []) {
+export function buildPlan(answers = {}, variation = 0, avoid = [], exclude = []) {
   const days = dayCount(answers.start, answers.end)
   const govs = resolveGovs(answers)
   const wanted = Math.min(PLACES.length, days * (ITEMS[answers.pace] || 3) - 1)
-  const chosen = pick(answers, govs, wanted, variation, avoid)
+  const chosen = pick(answers, govs, wanted, variation, avoid, exclude)
   const planDays = buildDays(chosen, govs, answers, days)
   const shown = chosen.slice(0, 6)
   const gems = shown.filter((p) => p.gem)
@@ -340,40 +356,60 @@ export function buildPlan(answers = {}, variation = 0, avoid = []) {
 // It reads the instruction for the handful of changes people actually ask for.
 export function editPlan(plan, instruction) {
   const text = String(instruction || '').toLowerCase()
+  const request = parseRequest(instruction)
+  const ar = request.lang === 'ar'
   const next = JSON.parse(JSON.stringify(plan))
   const answers = { ...(plan.answers || {}) }
   let reply = ''
 
-  if (/cheap|budget|less money|afford/.test(text)) {
+  if (request.excludeTags.length) {
+    // the places themselves are removed by the same pass that checks every
+    // plan before it is shown; here the request is remembered for the next one
+    answers.exclude = [...new Set([...(answers.exclude || []), ...request.excludeTags])]
+    reply = ar
+      ? 'شيلت الأماكن دي من الخطة وبدّلت مكانها بأماكن تانية في نفس المنطقة.'
+      : 'Took those places out of the plan and put different ones in their place, in the same area.'
+  } else if (/cheap|budget|less money|afford/.test(text) || /ارخص|أرخص|رخيص|ميزاني/.test(text)) {
     answers.budgetLevel = 'budget'
-    next.budget = budget(answers, PLACES.filter((p) => next.places.some((x) => x.name === p.name)), next.days.length)
-    reply = 'Moved it down to budget: guesthouses, local food and public transport between cities. The tickets line drops with it.'
-  } else if (/gem|hidden|less known|secret|quieter/.test(text)) {
+    next.budget = budgetBlock(answers, PLACES.filter((p) => next.places.some((x) => x.name === p.name)), next.days.length)
+    reply = ar
+      ? 'نزّلت الخطة لمستوى اقتصادي: نزل وشقق صغيرة وأكل محلي ومواصلات عامة بين المدن.'
+      : 'Moved it down to budget: guesthouses, local food and public transport between cities. The tickets line drops with it.'
+  } else if (/gem|hidden|less known|secret|quieter/.test(text) || /مخفي|مش معروف|هادي|هادية/.test(text)) {
     const used = next.places.map((p) => p.name)
     const extra = PLACES.filter((p) => p.gem && !used.includes(p.name)).slice(0, 2)
     next.places = [...next.places, ...extra.map((p) => ({ name: p.name, area: p.area, tag: 'Lesser known', why: p.why, gem: true, img: p.img }))].slice(0, 8)
-    reply = `Added ${extra.map((p) => p.name).join(' and ')}. Both are close to what you already had, so no extra travel.`
-  } else if (/relax|slow|less|tired|fewer/.test(text)) {
+    reply = ar
+      ? `ضفت ${extra.map((p) => p.name).join(' و ')}. الاتنين قريبين من اللي عندك، فمفيش سفر زيادة.`
+      : `Added ${extra.map((p) => p.name).join(' and ')}. Both are close to what you already had, so no extra travel.`
+  } else if (/relax|slow|less|tired|fewer/.test(text) || /اهدي|أهدى|هادي|بطئ|بطيء|مرتاح/.test(text)) {
     next.days = next.days.map((day) => ({ ...day, items: day.items.slice(0, Math.max(1, day.items.length - 1)) }))
-    reply = 'Trimmed one stop from each day. The mornings stay as they were, the afternoons are yours.'
-  } else if (/food|eat|restaurant|dinner/.test(text)) {
-    next.days = next.days.map((day) => (day.items.some((i) => i.kind === 'food') ? day : { ...day, items: [...day.items, { time: '20:00', title: 'Dinner at a local place', note: 'Picked for the area you end the day in.', kind: 'food' }] }))
-    reply = 'Every day now ends with a local dinner instead of a hotel one.'
-  } else if (/day\s*(\d+)/.test(text)) {
-    const n = Number(text.match(/day\s*(\d+)/)[1])
+    reply = ar
+      ? 'شيلت وقفة من كل يوم. الصبح زي ما هو، وبعد الضهر ليك.'
+      : 'Trimmed one stop from each day. The mornings stay as they were, the afternoons are yours.'
+  } else if (/food|eat|restaurant|dinner/.test(text) || /أكل|اكل|مطعم|عشاء/.test(text)) {
+    next.days = next.days.map((day) => (day.items.some((i) => i.kind === 'food') ? day : { ...day, items: [...day.items, { time: '20:00', title: ar ? 'عشاء في مكان محلي' : 'Dinner at a local place', note: ar ? 'متظبط على المنطقة اللي هتنهي فيها اليوم.' : 'Picked for the area you end the day in.', kind: 'food' }] }))
+    reply = ar
+      ? 'كل يوم بقى بيخلص بعشاء محلي بدل عشاء الفندق.'
+      : 'Every day now ends with a local dinner instead of a hotel one.'
+  } else if (/day\s*(\d+)/.test(text) || /يوم\s*(\d+|[٠-٩]+)/.test(text)) {
+    const match = text.match(/day\s*(\d+)/) || text.match(/يوم\s*(\d+)/)
+    const n = match ? Number(match[1]) : 0
     const day = next.days.find((d) => d.n === n)
     if (day) {
       const used = next.days.flatMap((d) => d.items.map((i) => i.title))
-      const swap = PLACES.filter((p) => p.gem && !used.includes(p.name))[0]
+      const swap = PLACES.filter((p) => p.gem && !used.includes(p.name) && !excluded(p, p.name, answers.exclude || [], []))[0]
       if (swap) {
         day.items = [...day.items.slice(0, Math.max(0, day.items.length - 1)), { time: '16:00', title: swap.name, note: `${swap.area}. ${swap.why}`, kind: 'gem', gem: true }]
-        reply = `Day ${n} now ends at ${swap.name} instead.`
+        reply = ar ? `اليوم ${n} بقى بيخلص في ${swap.name} بدل كده.` : `Day ${n} now ends at ${swap.name} instead.`
       }
     }
   }
   if (!reply) {
-    reply = 'I kept the plan as it is. Tell me what to change, cheaper, slower, more food, or a specific day, and I will rework it.'
+    reply = ar
+      ? 'سِبت الخطة زي ما هي. قوليلي تتغير إزاي: أرخص، أهدى، أكل محلي أكتر، أو يوم معيّن.'
+      : 'I kept the plan as it is. Tell me what to change, cheaper, slower, more food, or a specific day, and I will rework it.'
   }
   next.answers = answers
-  return { plan: next, reply }
+  return { plan: next, reply, exclude: answers.exclude || [] }
 }
