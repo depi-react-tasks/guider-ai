@@ -94,17 +94,40 @@ function cleanAnswer(text) {
 
 // Only the pages that actually serve the app may read these answers. A
 // wildcard would let any script on any site spend the model's daily quota.
-const ALLOWED_ORIGINS = [
+// The list below is the app as published, plus local development. More can be
+// added with ALLOWED_ORIGINS on the host, comma-separated; an entry may hold a
+// `*`, which stands for any run of characters, so `https://guider-egypt*.vercel.app`
+// also covers that Vercel project's preview builds, which get a new hostname on
+// every deploy.
+const DEFAULT_ORIGINS = [
   'https://depi-react-tasks.github.io',
+  'https://guider-egypt.vercel.app',
+  'https://guider-egypt*.vercel.app',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:4173',
   'http://127.0.0.1:4173',
 ];
 
+const ALLOWED_ORIGINS = DEFAULT_ORIGINS.concat(
+  (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean),
+);
+
+function originMatches(rule, origin) {
+  if (!rule.includes('*')) return rule === origin;
+  const pattern = rule
+    .split('*')
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*');
+  return new RegExp('^' + pattern + '$').test(origin);
+}
+
 function originAllowed(req) {
   const origin = req.headers.origin || '';
-  return ALLOWED_ORIGINS.includes(origin);
+  return ALLOWED_ORIGINS.some((rule) => originMatches(rule, origin));
 }
 
 function send(res, code, obj, origin) {
